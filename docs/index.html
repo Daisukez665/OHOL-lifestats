@@ -101,7 +101,14 @@ button.primary, .btn.primary { background: var(--accent); color: var(--accent-in
 button:focus-visible, .btn:focus-visible, .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bookmarklet { cursor: grab; }
 .note { font-size: 13px; color: var(--ink-2); margin: 0; }
-ol.steps { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+ol.search:not([hidden]) { display: grid; gap: 8px; }
+.search input[type="text"] {
+  flex: 1; min-width: 180px; font: inherit; font-size: 14px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
+}
+.search .or-bm { margin: 4px 0 0; font-weight: 600; color: var(--ink-2); }
+#searchHits:empty { display: none; }
+.steps { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
 ol.steps b { color: var(--ink); font-weight: 600; }
 details.help { border-top: 1px solid var(--line); padding-top: 8px; }
 details.help > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
@@ -207,6 +214,16 @@ footer a { color: var(--ink-2); }
     </section>
     <section aria-labelledby="h-bm">
       <h2 id="h-bm" data-i18n="fromOhol">Or read straight from OHOLCurse</h2>
+      <div class="search" id="searchBox" hidden>
+        <form class="row" id="searchForm">
+          <input type="text" id="searchInput" autocomplete="off" spellcheck="false" aria-label="Player">
+          <button type="submit" id="searchBtn" class="primary" data-i18n="searchBtn">Read</button>
+        </form>
+        <p class="note" data-i18n="searchNote">A leaderboard name, curse name, character name, or an oholcurse.com player link.</p>
+        <div class="row" id="searchHits"></div>
+        <p class="status" id="searchStatus" role="status"></p>
+        <p class="note or-bm" data-i18n="orBookmark">Or use the bookmark:</p>
+      </div>
       <ol class="steps">
         <li><span data-i18n="step1">Drag this button to your bookmarks bar:</span> <a class="btn bookmarklet" id="bmLink" href="#" title="Drag me to your bookmarks bar">OHOL Stats</a></li>
         <li data-i18n-html="step2">Open any player on <b>oholcurse.com</b>. Search by leaderboard, curse or character name.</li>
@@ -263,6 +280,18 @@ const $ = (id) => document.getElementById(id);
 // ---------- Languages ----------
 const I18N = {
   en: {
+    searchBtn: "Read",
+    searchPh: "Player name or oholcurse.com link",
+    searchNote: "A leaderboard name, curse name, character name, or an oholcurse.com player link.",
+    orBookmark: "Or use the bookmark:",
+    searching: "Searching OHOLCurse...",
+    noMatch: (q) => `No player found for "${q}". Check the spelling on oholcurse.com.`,
+    manyMatch: "Several players match. Pick one:",
+    readingLives: "Reading lives. Players with many lives can take a while...",
+    readDone: (n, p) => `Read ${n} lives for ${p}.`,
+    proxyFail: (m) => `Could not read OHOLCurse (${m}). Try again later, or use the bookmark below.`,
+    layoutChanged: "page layout not recognised",
+    noLivesPlayer: "This player has no lives on OHOLCurse yet.",
     title: "OHOL Life Stats",
     intro: "Charts of one player's One Hour One Life history, from the lives list on OHOLCurse. Everything runs in your browser. Nothing is uploaded.",
     loadFile: "Load a file",
@@ -355,6 +384,18 @@ const I18N = {
           failed: "OHOL Stats: could not read the lives list. The site layout may have changed." },
   },
   zh: {
+    searchBtn: "读取",
+    searchPh: "玩家名字或 oholcurse.com 链接",
+    searchNote: "可以输入排行榜名、curse 名、角色名，或者 oholcurse.com 上的玩家页面链接。",
+    orBookmark: "或者用书签：",
+    searching: "正在 OHOLCurse 上搜索……",
+    noMatch: (q) => `没有找到“${q}”。请到 oholcurse.com 上核对拼写。`,
+    manyMatch: "有多个玩家符合，请选一个：",
+    readingLives: "正在读取生命记录。生命次数多的玩家需要多等一会儿……",
+    readDone: (n, p) => `已读取 ${p} 的 ${n} 条生命记录。`,
+    proxyFail: (m) => `读取 OHOLCurse 失败（${m}）。请稍后再试，或者使用下面的书签。`,
+    layoutChanged: "网页结构无法识别",
+    noLivesPlayer: "OHOLCurse 上还没有这个玩家的生命记录。",
     title: "一小时人生 游戏统计",
     intro: "根据 OHOLCurse 上的生命记录，画出一个玩家的《One Hour One Life》游戏统计图。所有计算都在你的浏览器里完成，不会上传任何数据。",
     loadFile: "读取文件",
@@ -453,6 +494,9 @@ const I18N = {
 let LANG = "en";
 try { LANG = localStorage.getItem("ohol-lang") || ""; } catch (_) {}
 if (!I18N[LANG]) LANG = /^zh/i.test(navigator.language || "") ? "zh" : "en";
+// A link like ?lang=en (used by the game tools hub) picks the language
+{ const q = new URLSearchParams(location.search).get("lang");
+  if (q) { const l = I18N[q] ? q : "en"; LANG = l; try { localStorage.setItem("ohol-lang", l); } catch (_) {} } }
 function tr(k, ...a) {
   const v = I18N[LANG][k] !== undefined ? I18N[LANG][k] : I18N.en[k];
   return typeof v === "function" ? v(...a) : v;
@@ -1054,7 +1098,139 @@ if (location.hash === "#from-oholcurse" && window.opener) {
   try { window.opener.postMessage({ type: "ohol-ready" }, OHOL_ORIGIN); } catch (_) {}
 }
 
+// ---------- Read a player by name, through the proxy ----------
+// Address of the Cloudflare Worker. Leave empty to hide the search box.
+const PROXY_URL = "https://ohol-proxy.daisukez665.workers.dev";
+let JAR = "";
+
+async function px(msg) {
+  const r = await fetch(PROXY_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...msg, cookie: JAR }),
+  });
+  let d = null;
+  try { d = await r.json(); } catch (_) {}
+  if (!r.ok || !d || d.error) throw new Error((d && d.error) || `HTTP ${r.status}`);
+  if (d.cookie) JAR = d.cookie;
+  return d;
+}
+
+async function openPage(path, markerId) {
+  const d = await px({ op: "get", path });
+  if (d.status !== 200) throw new Error(`HTTP ${d.status}`);
+  const doc = new DOMParser().parseFromString(d.text, "text/html");
+  const marker = doc.getElementById(markerId);
+  const comp = marker && marker.closest("[wire\\:snapshot]");
+  const tok = doc.querySelector('meta[name="csrf-token"]');
+  if (!comp || !tok) throw new Error(tr("layoutChanged"));
+  return { doc, path, token: tok.content, snapshot: comp.getAttribute("wire:snapshot") };
+}
+
+async function lw(pg, snapshot, updates, calls) {
+  const d = await px({ op: "lw", path: pg.path,
+    body: { _token: pg.token, components: [{ snapshot, updates, calls }] } });
+  if (d.status !== 200 || !d.json || !d.json.components) throw new Error(`HTTP ${d.status}`);
+  return d.json.components[0];
+}
+
+const SEARCH_FILTERS = [["leaderboard", "leaderboard_name"], ["curse_name", "curse_name"], ["character_name", "name"]];
+const unwrap = (v) => (Array.isArray(v) && v.length === 2 && v[1] && typeof v[1] === "object" && "s" in v[1] ? v[0] : v);
+function hashOf(rec) {
+  if (rec.player_hash) return rec.player_hash;
+  let ch = unwrap(rec.character);
+  if (Array.isArray(ch)) ch = unwrap(ch[0]);
+  return ch && typeof ch === "object" ? ch.player_hash || null : null;
+}
+
+// Works like the search box on oholcurse.com: leaderboard name, then curse name, then character name
+async function searchPlayers(q) {
+  const pg = await openPage("/", "profileSearch");
+  for (const [flt, field] of SEARCH_FILTERS) {
+    const s1 = (await lw(pg, pg.snapshot, {}, [{ path: "", method: "setSearchFilter", params: [flt] }])).snapshot;
+    const s2 = (await lw(pg, s1, { query: q }, [{ path: "", method: "search", params: [] }])).snapshot;
+    let results = unwrap(JSON.parse(s2).data.results);
+    if (!Array.isArray(results)) results = [];
+    let found = [];
+    for (let rec of results) {
+      rec = unwrap(rec);
+      if (Array.isArray(rec)) rec = rec[0];
+      if (!rec || typeof rec !== "object") continue;
+      const h = hashOf(rec);
+      if (h) found.push({ by: flt, name: String(rec[field] || ""), hash: h });
+    }
+    if (!found.length) continue;
+    const exact = found.filter((f) => f.name.trim().toLowerCase() === q.trim().toLowerCase());
+    if (exact.length) found = exact;
+    const seen = new Map();
+    for (const f of found) if (!seen.has(f.hash)) seen.set(f.hash, f);
+    return [...seen.values()];
+  }
+  return [];
+}
+
+async function readLives(hash) {
+  const pg = await openPage(`/player/lives/${hash}`, "take");
+  const player = pg.doc.title.split("Lives for ").pop().trim();
+  const comp = await lw(pg, pg.snapshot, { take: "99999", order: "desc" },
+    [{ path: "", method: "updateLimit", params: [] }]);
+  const t = new DOMParser().parseFromString(comp.effects.html, "text/html");
+  const rows = [...t.querySelectorAll("table tbody tr")]
+    .map((tr) => [...tr.children].map((td) => td.textContent.replace(/\s+/g, " ").trim()));
+  return { type: "ohol-lives", version: 1, player, utc: true, rows };
+}
+
+function searchStatus(msg, isErr = false) {
+  const s = $("searchStatus");
+  s.textContent = msg;
+  s.classList.toggle("err", isErr);
+}
+
+async function runSearch() {
+  const q = $("searchInput").value.trim();
+  if (!q) return;
+  $("searchHits").innerHTML = "";
+  $("searchBtn").disabled = true;
+  JAR = "";
+  try {
+    const m = q.match(/[0-9a-f]{40}/i);
+    let hash = m ? m[0].toLowerCase() : null;
+    if (!hash) {
+      searchStatus(tr("searching"));
+      const hits = await searchPlayers(q);
+      if (!hits.length) return searchStatus(tr("noMatch", q), true);
+      if (hits.length > 1) {
+        searchStatus(tr("manyMatch"));
+        for (const h of hits.slice(0, 20)) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = h.name || h.hash.slice(0, 10);
+          b.title = h.hash;
+          b.addEventListener("click", () => { $("searchInput").value = h.hash; runSearch(); });
+          $("searchHits").appendChild(b);
+        }
+        return;
+      }
+      hash = hits[0].hash;
+    }
+    searchStatus(tr("readingLives"));
+    const d = await readLives(hash);
+    if (!d.rows.length) return searchStatus(tr("noLivesPlayer"), true);
+    d.player = d.player.slice(0, 80);
+    load(livesFromBookmarklet(d.rows, true), d.player, { key: "srcOhol" });
+    try { localStorage.setItem("ohol-last", JSON.stringify(d)); } catch (_) {}
+    searchStatus(tr("readDone", d.rows.length, d.player));
+  } catch (e) {
+    searchStatus(tr("proxyFail", e.message), true);
+  } finally {
+    $("searchBtn").disabled = false;
+  }
+}
+
+$("searchBox").hidden = !PROXY_URL;
+$("searchForm").addEventListener("submit", (e) => { e.preventDefault(); runSearch(); });
+
 function applyLang() {
+  $("searchInput").placeholder = tr("searchPh");
   document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en";
   document.title = tr("title");
   document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = tr(n.dataset.i18n); });
@@ -1122,6 +1298,10 @@ if (location.hash !== "#from-oholcurse") {
   } catch (_) {}
 }
 showEmpty(!started);
+
+// A link like ?player=Name reads that player right away
+{ const p = new URLSearchParams(location.search).get("player");
+  if (p && PROXY_URL) { $("searchInput").value = p; runSearch(); } }
 })();
 </script>
 </body>
