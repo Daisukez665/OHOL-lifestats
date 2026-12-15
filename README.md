@@ -10,9 +10,6 @@
 
 ## English
 
-**https://daisukez665.github.io/OHOL-lifestats/**
-
-Everything runs in your browser. Your game data is never sent anywhere.
 Charts of one player's [One Hour One Life](https://onehouronelife.com) history, built from the lives list on [OHOLCurse](https://oholcurse.com).
 
 The tool comes in three forms: a web page, a Python script and an R script. The web page is the easiest. Nothing needs to be installed.
@@ -29,6 +26,12 @@ The tool comes in three forms: a web page, a Python script and an R script. The 
 * Top 10 first names (without EVE)
 * Top 10 family names
 * Hours played per day
+
+### Web page
+
+Open **https://daisukez665.github.io/OHOL-lifestats/**
+
+Everything runs in your browser. Your game data is never sent anywhere.
 
 #### Read a player straight from OHOLCurse
 
