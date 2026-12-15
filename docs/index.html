@@ -76,7 +76,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; j
 .player-tag b { color: var(--ink); font-weight: 500; }
 
 .controls {
-  display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
 }
 .controls > section { min-width: 0; display: grid; gap: 10px; align-content: start; }
@@ -101,14 +101,14 @@ button.primary, .btn.primary { background: var(--accent); color: var(--accent-in
 button:focus-visible, .btn:focus-visible, .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bookmarklet { cursor: grab; }
 .note { font-size: 13px; color: var(--ink-2); margin: 0; }
-ol.search:not([hidden]) { display: grid; gap: 8px; }
 .search input[type="text"] {
   flex: 1; min-width: 180px; font: inherit; font-size: 14px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
 }
-.search .or-bm { margin: 4px 0 0; font-weight: 600; color: var(--ink-2); }
+.controls > section[hidden] { display: none; }
+.controls > .file-sec { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; }
 #searchHits:empty { display: none; }
-.steps { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+ol.steps { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
 ol.steps b { color: var(--ink); font-weight: 600; }
 details.help { border-top: 1px solid var(--line); padding-top: 8px; }
 details.help > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
@@ -199,31 +199,18 @@ footer a { color: var(--ink-2); }
   </header>
 
   <div class="controls">
-    <section aria-labelledby="h-file">
-      <h2 id="h-file" data-i18n="loadFile">Load a file</h2>
-      <label class="drop" id="drop" tabindex="0">
-        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
-        <span data-i18n-html="dropHtml"><strong>Drop a CSV or Excel file here</strong>, or click to choose one.<br>
-        <span class="note">Works with the files from the R or Python script, or any sheet with Age and Died columns.</span></span>
-      </label>
-      <div class="row">
-        <button type="button" id="saveBtn" class="primary" data-i18n="saveBtn">Save chart image</button>
-        <button type="button" id="csvBtn" data-i18n="csvBtn">Save CSV</button>
-      </div>
-      <p class="status" id="status" role="status"></p>
-    </section>
-    <section aria-labelledby="h-bm">
-      <h2 id="h-bm" data-i18n="fromOhol">Or read straight from OHOLCurse</h2>
-      <div class="search" id="searchBox" hidden>
+    <section aria-labelledby="h-ohol" id="searchBox" class="search" hidden>
+      <h2 id="h-ohol" data-i18n="fromOhol">Read straight from OHOLCurse</h2>
         <form class="row" id="searchForm">
           <input type="text" id="searchInput" autocomplete="off" spellcheck="false" aria-label="Player">
           <button type="submit" id="searchBtn" class="primary" data-i18n="searchBtn">Read</button>
         </form>
-        <p class="note" data-i18n="searchNote">A leaderboard name, curse name, character name, or an oholcurse.com player link.</p>
+        <p class="note" data-i18n-html="searchNote"></p>
         <div class="row" id="searchHits"></div>
         <p class="status" id="searchStatus" role="status"></p>
-        <p class="note or-bm" data-i18n="orBookmark">Or use the bookmark:</p>
-      </div>
+    </section>
+    <section aria-labelledby="h-bm">
+      <h2 id="h-bm" data-i18n="orBookmark">Or use the bookmark</h2>
       <ol class="steps">
         <li><span data-i18n="step1">Drag this button to your bookmarks bar:</span> <a class="btn bookmarklet" id="bmLink" href="#" title="Drag me to your bookmarks bar">OHOL Stats</a></li>
         <li data-i18n-html="step2">Open any player on <b>oholcurse.com</b>. Search by leaderboard, curse or character name.</li>
@@ -239,6 +226,19 @@ footer a { color: var(--ink-2); }
         </div>
         <textarea id="bmCode" readonly hidden aria-label="Bookmark code"></textarea>
       </details>
+    </section>
+    <section class="file-sec" aria-labelledby="h-file">
+      <h2 id="h-file" data-i18n="loadFile">Load a file</h2>
+      <label class="drop" id="drop" tabindex="0">
+        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+        <span data-i18n-html="dropHtml"><strong>Drop a CSV or Excel file here</strong>, or click to choose one.<br>
+        <span class="note">Works with the files from the R or Python script, or any sheet with Age and Died columns.</span></span>
+      </label>
+      <div class="row">
+        <button type="button" id="saveBtn" class="primary" data-i18n="saveBtn">Save chart image</button>
+        <button type="button" id="csvBtn" data-i18n="csvBtn">Save CSV</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
     </section>
   </div>
 
@@ -281,25 +281,25 @@ const $ = (id) => document.getElementById(id);
 const I18N = {
   en: {
     searchBtn: "Read",
-    searchPh: "Player name or oholcurse.com link",
-    searchNote: "A leaderboard name, curse name, character name, or an oholcurse.com player link.",
-    orBookmark: "Or use the bookmark:",
+    searchPh: "Leaderboard Name",
+    searchNote: "<b>Leaderboard Name is recommended.</b> A curse name, character name or oholcurse.com player link also works, but many players can share the same character name.",
+    orBookmark: "Or use the bookmark",
     searching: "Searching OHOLCurse...",
     noMatch: (q) => `No player found for "${q}". Check the spelling on oholcurse.com.`,
     manyMatch: "Several players match. Pick one:",
     readingLives: "Reading lives. Players with many lives can take a while...",
     readDone: (n, p) => `Read ${n} lives for ${p}.`,
-    proxyFail: (m) => `Could not read OHOLCurse (${m}). Try again later, or use the bookmark below.`,
+    proxyFail: (m) => `Could not read OHOLCurse (${m}). Try again later, or use the bookmark.`,
     layoutChanged: "page layout not recognised",
     noLivesPlayer: "This player has no lives on OHOLCurse yet.",
     title: "OHOL Life Stats",
-    intro: "Charts of one player's One Hour One Life history, from the lives list on OHOLCurse. Everything runs in your browser. Nothing is uploaded.",
-    loadFile: "Load a file",
+    intro: "Charts of one player's One Hour One Life history, from the lives list on OHOLCurse. Charts are made in your browser, and your files are not uploaded.",
+    loadFile: "Or load a file",
     dropHtml: '<strong>Drop a CSV or Excel file here</strong>, or click to choose one.<br><span class="note">Works with the files from the R or Python script, or any sheet with Age and Died columns.</span>',
     saveBtn: "Save chart image", csvBtn: "Save CSV",
     emptyTitle: "No player loaded yet",
-    emptyHtml: "Use the <b>OHOL Stats</b> bookmark on an oholcurse.com player page, or drop a CSV or Excel file above. The charts will appear here.",
-    fromOhol: "Or read straight from OHOLCurse",
+    emptyHtml: "Enter a Leaderboard Name above, use the <b>OHOL Stats</b> bookmark on an oholcurse.com player page, or drop a CSV or Excel file above. The charts will appear here.",
+    fromOhol: "Read straight from OHOLCurse",
     step1: "Drag this button to your bookmarks bar:",
     step2: "Open any player on <b>oholcurse.com</b>. Search by leaderboard, curse or character name.",
     step3: "Click the bookmark. A new tab opens here with that player's charts.",
@@ -385,25 +385,25 @@ const I18N = {
   },
   zh: {
     searchBtn: "读取",
-    searchPh: "玩家名字或 oholcurse.com 链接",
-    searchNote: "可以输入排行榜名、curse 名、角色名，或者 oholcurse.com 上的玩家页面链接。",
-    orBookmark: "或者用书签：",
+    searchPh: "Leaderboard Name（排行榜名）",
+    searchNote: "<b>建议使用 Leaderboard Name（排行榜名）。</b>也可以输入 curse 名、角色名或 oholcurse.com 上的玩家页面链接，但角色名容易重名。",
+    orBookmark: "或者用书签读取",
     searching: "正在 OHOLCurse 上搜索……",
     noMatch: (q) => `没有找到“${q}”。请到 oholcurse.com 上核对拼写。`,
     manyMatch: "有多个玩家符合，请选一个：",
     readingLives: "正在读取生命记录。生命次数多的玩家需要多等一会儿……",
     readDone: (n, p) => `已读取 ${p} 的 ${n} 条生命记录。`,
-    proxyFail: (m) => `读取 OHOLCurse 失败（${m}）。请稍后再试，或者使用下面的书签。`,
+    proxyFail: (m) => `读取 OHOLCurse 失败（${m}）。请稍后再试，或者使用书签。`,
     layoutChanged: "网页结构无法识别",
     noLivesPlayer: "OHOLCurse 上还没有这个玩家的生命记录。",
     title: "一小时人生 游戏统计",
-    intro: "根据 OHOLCurse 上的生命记录，画出一个玩家的《One Hour One Life》游戏统计图。所有计算都在你的浏览器里完成，不会上传任何数据。",
-    loadFile: "读取文件",
+    intro: "根据 OHOLCurse 上的生命记录，画出一个玩家的《One Hour One Life》游戏统计图。图表在你的浏览器里生成，你的文件不会上传。",
+    loadFile: "或者读取文件",
     dropHtml: '<strong>把 CSV 或 Excel 文件拖到这里</strong>，或者点击选择文件。<br><span class="note">可以用 R 或 Python 脚本导出的文件。</span>',
     saveBtn: "保存统计图", csvBtn: "保存 CSV",
     emptyTitle: "还没有读取玩家数据",
-    emptyHtml: "在 oholcurse.com 的玩家页面上点 <b>OHOL Stats</b> 书签，或者把 CSV、Excel 文件拖到上面。统计图会显示在这里。",
-    fromOhol: "或者直接从 OHOLCurse 读取",
+    emptyHtml: "在上面输入 Leaderboard Name，或者在 oholcurse.com 的玩家页面上点 <b>OHOL Stats</b> 书签，或者把 CSV、Excel 文件拖到上面。统计图会显示在这里。",
+    fromOhol: "直接从 OHOLCurse 读取",
     step1: "把这个按钮拖到浏览器的书签栏：",
     step2: "在 <b>oholcurse.com</b> 上打开任意一个玩家的页面。可以按排行榜名、curse 名或角色名搜索。",
     step3: "点一下这个书签，会打开一个新标签页，显示这个玩家的统计图。",
