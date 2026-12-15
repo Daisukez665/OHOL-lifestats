@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Charts of one player's One Hour One Life history from OHOLCurse.">
-<script data-goatcounter="https://ohol-stats.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!-- 访问统计（GoatCounter）：只记页面和按钮名称，不记玩家名字、存档内容和网址参数 -->
+<script>
+window.goatcounter = { no_onload: true, allow_frame: true, path: () => location.pathname };
+const gcWait = [];
+let gcReady = false;
+function gcStart() {
+  const g = window.goatcounter, base = g.get_data;
+  g.get_data = (v) => { const d = base(v); delete d.q; return d; };
+  gcReady = true; g.count(); gcWait.splice(0).forEach((e) => g.count(e));
+}
+function track(name, title) {
+  const e = { path: name, title: title || name, event: true };
+  try { if (gcReady) window.goatcounter.count(e); else if (gcWait.length < 20) gcWait.push(e); } catch (_) {}
+}
+</script>
+<script data-goatcounter="https://daisuk.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcStart()"></script>
 <title>OHOL Life Stats</title>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -627,6 +642,7 @@ async function readFile(file) {
     const objs = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { raw: true, defval: null });
     const guess = file.name.replace(/\.[^.]+$/, "").replace(/^OHOL_lives_/, "");
     load(livesFromObjects(objs), guess, file.name);
+    track("ohol-file", "一小时人生：读取文件");
   } catch (e) {
     setStatus(tr("badFile", e.message), true);
   }
@@ -1085,6 +1101,7 @@ window.addEventListener("message", (e) => {
   const d = e.data;
   if (!d || d.type !== "ohol-lives" || !Array.isArray(d.rows)) return;
   load(livesFromBookmarklet(d.rows, !!d.utc), String(d.player || "").slice(0, 80), { key: "srcOhol" });
+  track("ohol-bookmark", "一小时人生：用书签读取");
   try { localStorage.setItem("ohol-last", JSON.stringify(d)); } catch (_) {}
 });
 // Another tab read a new player: show it here too
@@ -1219,6 +1236,7 @@ async function runSearch() {
     if (!d.rows.length) return searchStatus(tr("noLivesPlayer"), true);
     d.player = d.player.slice(0, 80);
     load(livesFromBookmarklet(d.rows, true), d.player, { key: "srcOhol" });
+    track("ohol-search", "一小时人生：按名字读取");
     try { localStorage.setItem("ohol-last", JSON.stringify(d)); } catch (_) {}
     searchStatus(tr("readDone", d.rows.length, d.player));
   } catch (e) {
@@ -1265,7 +1283,7 @@ $("copyBm").addEventListener("click", () => {
 
 // ---------- Visit counter (GoatCounter, only on the hosted copy) ----------
 if (/\.github\.io$/.test(location.hostname)) {
-  fetch(`https://ohol-stats.goatcounter.com/counter/${encodeURIComponent(location.pathname)}.json`)
+  fetch(`https://daisuk.goatcounter.com/counter/${encodeURIComponent(location.pathname)}.json`)
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => { if (d && d.count) { $("visitCount").textContent = d.count; $("visits").hidden = false; } })
     .catch(() => {});
@@ -1284,6 +1302,8 @@ drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " "
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+$("saveBtn").addEventListener("click", () => track("ohol-save-image", "一小时人生：保存统计图"));
+$("csvBtn").addEventListener("click", () => track("ohol-save-csv", "一小时人生：保存 CSV"));
 $("saveBtn").addEventListener("click", () => saveImage().catch((e) => setStatus(tr("saveFail", e.message), true)));
 $("csvBtn").addEventListener("click", saveCsv);
 
