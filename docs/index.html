@@ -10,42 +10,41 @@
 <style>
 /* Layout: a working tool. Controls band on top, four summary tiles, then a two column grid of chart cards, then the raw table. */
 :root {
-  --bg: #f4f6f1;
-  --surface: #fcfdfa;
-  --ink: #1d2620;
-  --ink-2: #4c5850;
-  --ink-3: #7a857d;
-  --line: #e1e6dd;
-  --grid: #e9ece5;
-  --accent: #2f6b45;
+  /* Colours taken from the game art: moss green grass, golden ground, brown ink. */
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --panel: linear-gradient(180deg, #e9efdc 0%, #f2f1dc 55%, #fbeed0 100%);
+  --tile: #fcf4e0;
+  --chip: #eef3e4;
+  --ink: #2d1f12;
+  --ink-2: #5c4c38;
+  --ink-3: #7d6d57;
+  --line: #e3dbc4;
+  --grid: #eee8d9;
+  --accent: #56713a;
   --accent-ink: #ffffff;
-  --wheat: #b8862a;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #7a857d;
-  --wash: rgba(42, 120, 214, 0.12);
-  --tip-bg: #1d2620;
-  --tip-ink: #f4f6f1;
+  --wheat: #ce9527;
+  --series-1: #5a7a3c;
+  --series-2: #ce9527;
+  --series-3: #9b8d78;
+  --wash: rgba(90, 122, 60, 0.18);
+  --tip-bg: #2d1f12;
+  --tip-ink: #fcf4e0;
   --font-display: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-data: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
   --radius: 10px;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #141815; --surface: #1b201c; --ink: #e9eee8; --ink-2: #b4beb6; --ink-3: #87918a;
-    --line: #2b322d; --grid: #262c27; --accent: #6fbf8a; --accent-ink: #0f1a12; --wheat: #d9a845;
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #87918a; --wash: rgba(57, 135, 229, 0.16);
-    --tip-bg: #e9eee8; --tip-ink: #141815;
+  :root {
+    --bg: #1b1812; --surface: #26221a; --panel: linear-gradient(180deg, #2b3322 0%, #302f1f 55%, #3a2f19 100%); --tile: #332a18; --chip: #2b3322;
+    --ink: #f3ead8; --ink-2: #c9bca3; --ink-3: #9c8f78; --line: #433b2b; --grid: #352f23;
+    --accent: #9dbb78; --accent-ink: #1b1812; --wheat: #d9a23a;
+    --series-1: #56803c; --series-2: #c98d28; --series-3: #8c806c; --wash: rgba(120, 160, 85, 0.22);
+    --tip-bg: #f3ead8; --tip-ink: #2d1f12;
     color-scheme: dark;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #141815; --surface: #1b201c; --ink: #e9eee8; --ink-2: #b4beb6; --ink-3: #87918a;
-  --line: #2b322d; --grid: #262c27; --accent: #6fbf8a; --accent-ink: #0f1a12; --wheat: #d9a845;
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #87918a; --wash: rgba(57, 135, 229, 0.16);
-  --tip-bg: #e9eee8; --tip-ink: #141815;
-  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -63,6 +62,8 @@ body {
 .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
 
 header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+#dz-home { margin-bottom: 12px; padding: 6px 14px; border-radius: 999px; background: var(--chip); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#dz-home:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .brand h1 {
   font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4.2vw, 40px);
   line-height: 1.05; margin: 0; letter-spacing: -0.01em; text-wrap: balance;
@@ -77,13 +78,14 @@ header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; j
 
 .controls {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
 }
 .controls > section { min-width: 0; display: grid; gap: 10px; align-content: start; }
 .controls h2 {
   margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); font-weight: 600;
 }
 .drop {
+  background: var(--surface);
   border: 1.5px dashed var(--ink-3); border-radius: 8px; padding: 18px; text-align: center; color: var(--ink-2);
   cursor: pointer; transition: border-color .15s, background .15s;
 }
@@ -122,9 +124,8 @@ details.help[open] > summary { margin-bottom: 8px; }
 .copy-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #bmCode { width: 100%; font-family: var(--font-data); font-size: 12px; min-height: 70px; border: 1px solid var(--line); border-radius: 6px; padding: 6px; background: var(--bg); color: var(--ink); }
 .status { font-size: 14px; min-height: 1.5em; margin: 0; }
-.status.err { color: #c2412d; }
-:root[data-theme="dark"] .status.err { color: #ef7a62; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .status.err { color: #ef7a62; } }
+.status.err { color: #b23a22; }
+@media (prefers-color-scheme: dark) { .status.err { color: #f0896f; } }
 
 .range-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: -10px; }
 .range-row .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); font-weight: 600; }
@@ -139,7 +140,7 @@ details.help[open] > summary { margin-bottom: 8px; }
 .dt-toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 .dt-toggle input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.tile { padding: 14px 16px; border-left: 3px solid var(--wheat); background: var(--surface); border-radius: 0 8px 8px 0; }
+.tile { padding: 14px 16px; border-left: 4px solid var(--wheat); background: var(--tile); border-radius: 0 8px 8px 0; }
 .tile .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2); }
 .tile .v { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .tile .s { font-size: 13px; color: var(--ink-3); font-family: var(--font-data); }
@@ -186,6 +187,7 @@ footer a { color: var(--ink-2); }
 <div class="wrap">
   <header class="top">
     <div class="brand">
+      <a id="dz-home" class="btn" href="https://daisukez665.github.io/" hidden></a>
       <h1 data-i18n="title">OHOL Life Stats</h1>
       <p data-i18n="intro">Charts of one player's One Hour One Life history, from the lives list on OHOLCurse. Everything runs in your browser. Nothing is uploaded.</p>
     </div>
@@ -1285,9 +1287,8 @@ drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f)
 $("saveBtn").addEventListener("click", () => saveImage().catch((e) => setStatus(tr("saveFail", e.message), true)));
 $("csvBtn").addEventListener("click", saveCsv);
 
-const rerender = () => LIVES.length && renderAll();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender);
-new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+// Redraw the charts when the system switches between light and dark
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => LIVES.length && renderAll());
 
 // Start with the last OHOLCurse player you opened, or the empty hint
 let started = false;
@@ -1302,6 +1303,26 @@ showEmpty(!started);
 // A link like ?player=Name reads that player right away
 { const p = new URLSearchParams(location.search).get("player");
   if (p && PROXY_URL) { $("searchInput").value = p; runSearch(); } }
+})();
+</script>
+<!-- 返回主页按钮：只在单独打开这个页面时显示，在主页里打开时不显示 -->
+<script>
+(function () {
+  var a = document.getElementById("dz-home");
+  var framed = false;
+  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  if (framed) return;
+  function cur() {
+    var l = (document.documentElement.lang || "").toLowerCase();
+    return l.indexOf("zh") === 0 ? "zh" : l.indexOf("fr") === 0 ? "fr" : "en";
+  }
+  var TXT = { zh: "← 返回主页", en: "← Home", fr: "← Accueil" };
+  function paint() { a.textContent = TXT[cur()]; }
+  paint();
+  a.hidden = false;
+  a.style.display = "inline-block";
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  a.addEventListener("click", function () { try { localStorage.setItem("lang", cur()); } catch (e) {} });
 })();
 </script>
 </body>
