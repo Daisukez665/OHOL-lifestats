@@ -31,7 +31,7 @@ The tool comes in three forms: a web page, a Python script and an R script. The 
 
 Open **https://daisukez665.github.io/OHOL-lifestats/**
 
-Everything runs in your browser. Your game data is never sent anywhere.
+Everything runs in your browser.
 
 #### Read a player straight from OHOLCurse
 
@@ -151,7 +151,7 @@ Files go into an `output` folder:
 
 打开 **https://daisukez665.github.io/OHOL-lifestats/**
 
-所有计算都在你的浏览器里完成，游戏数据不会发送到任何地方。
+所有计算都在你的浏览器里完成。
 
 #### 直接从 OHOLCurse 读取
 
