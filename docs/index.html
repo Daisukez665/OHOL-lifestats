@@ -1043,7 +1043,7 @@ async function saveImage() {
     const vb = it.c.__svg.viewBox.baseVal, dw = it.w - 20;
     g.drawImage(img, it.x + 10, it.y + 52, dw, (vb.height * dw) / vb.width);
   }
-  cv.toBlob((b) => download(b, `OHOL_stats_${fileBase()}_${ymd(new Date())}.png`), "image/png");
+  cv.toBlob((b) => download(b, `OHOL_stats_${fileBase()}_${tr("ranges")[RANGE].replace(/([a-z0-9])\s+(?=[a-z0-9])/gi, "$1-").replace(/\s+/g, "")}_${ymd(new Date())}.png`)
 }
 
 function saveCsv() {
