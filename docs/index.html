@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Charts of one player's One Hour One Life history from OHOLCurse.">
-<!-- 访问统计（GoatCounter）：只记页面和按钮名称，不记玩家名字、存档内容和网址参数 -->
+<!-- 访问统计（GoatCounter）：只记页面和按钮名称，不记录玩家名字、存档内容和网址参数 -->
 <script>
 window.goatcounter = { no_onload: true, allow_frame: true, path: () => location.pathname };
 const gcWait = [];
@@ -497,15 +497,15 @@ const I18N = {
     monthAxis: (y, m) => `${String(y).slice(2)}年${m}月`,
     cause: (c) => /boar/i.test(c) ? "野猪" : ({ oldAge: "老死", hunger: "饿死", killer: "他杀", Boar: "野猪", Wolf: "狼",
       "Semi-tame Wolf": "半驯化的狼", Yellow_Fever: "黄热病", Rattle_Snake: "响尾蛇", Mosquito_Swarm: "蚊群",
-      Shot_Grizzly_Bear: "中枪的灰熊", Hungry_Grizzly_Bear: "饥饿的灰熊", Sleepy_Grizzly_Bear: "熟睡的灰熊",
-      Grizzly_Bear: "灰熊", rocket_ride_completed: "乘火箭离开", Other: "其他", unknown: "未知" }[c] || c.replace(/_/g, " ")),
+      Shot_Grizzly_Bear: "中箭的熊", Hungry_Grizzly_Bear: "饥饿的熊", Sleepy_Grizzly_Bear: "熟睡的熊",
+      Grizzly_Bear: "熊", rocket_ride_completed: "乘火箭离开", Other: "其他", unknown: "未知" }[c] || c.replace(/_/g, " ")),
     cols: ["日期", "名字", "姓氏", "Life ID", "年龄", "性别", "死因", "出生", "死亡"],
     exportTitle: (p) => (p ? `一小时人生 游戏统计：${p}` : "一小时人生 游戏统计"),
     bm: { notPlayer: "OHOL Stats：请先在 oholcurse.com 上打开一个玩家页面，再点一次书签。",
           blocked: "OHOL Stats：新标签页被拦截了。请允许 oholcurse.com 弹出窗口，然后再点一次。",
           reading: "OHOL Stats：正在读取生命记录 ...", read: "OHOL Stats：读取了 N 次生命。",
           sent: "OHOL Stats：已把 N 次生命发送到统计页面。",
-          failed: "OHOL Stats：无法读取生命记录，网站结构可能改了。" },
+          failed: "OHOL Stats：无法读取生命记录，网站结构也许有变化。" },
   },
 };
 let LANG = "en";
