@@ -185,7 +185,6 @@ td.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; text
   transform: translate(-50%, calc(-100% - 10px));
 }
 footer { font-size: 13px; color: var(--ink-3); }
-.visits { font-size: 13px; color: var(--ink-3); margin: -12px 0 0; font-family: var(--font-data); }
 footer a { color: var(--ink-2); }
 
 @media (max-width: 820px) {
@@ -280,7 +279,6 @@ footer a { color: var(--ink-2); }
   </details>
 
   <footer data-i18n-html="footer">Data from <a href="https://oholcurse.com" target="_blank" rel="noopener">OHOLCurse</a>. One year of age in the game is one minute, so a life's birth time is its death time minus its age in minutes.</footer>
-  <p class="visits" id="visits" hidden><span data-i18n="visits">Page views</span> <span id="visitCount"></span></p>
 </div>
 <div class="tip" id="tip" hidden></div>
 
@@ -356,7 +354,6 @@ const I18N = {
 <li>On an oholcurse.com player page, tap the address bar, type <b>OHOL Stats</b> and tap the bookmark in the suggestions. Opening it from the bookmarks list does not run it on Android.</li></ol></div>
 <div><h4>Any other browser</h4>
 <p>Copy the bookmark code, make a new bookmark by hand, and paste the code as its address. Clicking the button on this page does nothing on purpose. It only works from the bookmarks bar while you are on oholcurse.com.</p></div>`,
-    visits: "Page views:",
     footer: 'Data from <a href="https://oholcurse.com" target="_blank" rel="noopener">OHOLCurse</a>. One year of age in the game is one minute, so a life\'s birth time is its death time minus its age in minutes.',
     player: "Player", srcOhol: "OHOLCurse", srcLast: "your last OHOLCurse visit",
     showing: (n, src) => `Showing ${n} lives${src ? " from " + src : ""}.`,
@@ -460,7 +457,6 @@ const I18N = {
 <li>以后在 oholcurse.com 的玩家页面上，点地址栏，输入 <b>OHOL Stats</b>，在下面的建议里点这个书签。注意在安卓上，从书签列表里直接打开是不会运行的。</li></ol></div>
 <div><h4>其他浏览器</h4>
 <p>点<b>复制书签代码</b>，手动新建一个书签，把代码粘贴到网址那一栏。在这个网页上直接点 OHOL Stats 按钮是没有反应的，这是正常的。它只有在 oholcurse.com 的页面上、从书签栏点击时才会运行。</p></div>`,
-    visits: "本页访问量：",
     footer: '数据来自 <a href="https://oholcurse.com" target="_blank" rel="noopener">OHOLCurse</a>。游戏里 1 岁等于 1 分钟，所以出生时间等于死亡时间减去年龄对应的分钟数。',
     player: "玩家", srcOhol: "OHOLCurse", srcLast: "上次从 OHOLCurse 读取的数据",
     showing: (n, src) => `共 ${n} 次生命${src ? "，来自" + src : ""}。`,
@@ -1281,13 +1277,6 @@ $("copyBm").addEventListener("click", () => {
   } catch (_) { fallback(); }
 });
 
-// ---------- Visit counter (GoatCounter, only on the hosted copy) ----------
-if (/\.github\.io$/.test(location.hostname)) {
-  fetch(`https://daisuk.goatcounter.com/counter/${encodeURIComponent(location.pathname)}.json`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => { if (d && d.count) { $("visitCount").textContent = d.count; $("visits").hidden = false; } })
-    .catch(() => {});
-}
 
 $("dtToggle").addEventListener("change", (e) => {
   INCLUDE_DT = e.target.checked;
